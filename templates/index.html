@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Student Management System</h1>
+
+        <a href="/add" class="add-btn">
+            + Add Student
+        </a>
+    </div>
+
+    <form action="/search" method="POST" class="search-form">
+
+        <input
+            type="text"
+            name="keyword"
+            placeholder="Search by Name, Roll No or Admission Number"
+            required>
+
+        <button type="submit" class="search-btn">
+            Search
+        </button>
+
+    </form>
+
+    <table class="student-table">
+
+        <thead>
+
+            <tr>
+                <th>S.No</th>
+                <th>Name</th>
+                <th>Roll No</th>
+                <th>Admission No</th>
+                <th>Branch</th>
+                <th>Department</th>
+                <th>Actions</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% if students %}
+
+            {% for s in students %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+                <td>{{ s[1] }}</td>
+                <td>{{ s[2] }}</td>
+                <td>{{ s[3] }}</td>
+                <td>{{ s[4] }}</td>
+                <td>{{ s[5] }}</td>
+
+                <td>
+
+                    <a href="/edit/{{ s[0] }}" class="edit-btn">
+                        Edit
+                    </a>
+
+                    <a href="/delete/{{ s[0] }}"
+                       class="delete-btn"
+                       onclick="return confirm('Delete this student?')">
+
+                        Delete
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        {% else %}
+
+            <tr>
+
+                <td colspan="7">
+
+                    No Student Records Found
+
+                </td>
+
+            </tr>
+
+        {% endif %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,473 @@
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+/* ===========================
+   BODY
+=========================== */
+
+body{
+    min-height:100vh;
+    padding:30px;
+
+    background:linear-gradient(
+        135deg,
+        #5B21B6,
+        #6D28D9,
+        #7C3AED,
+        #4F46E5,
+        #2563EB
+    );
+
+    background-size:300% 300%;
+    animation:gradientMove 10s ease infinite;
+}
+
+@keyframes gradientMove{
+
+    0%{
+        background-position:0% 50%;
+    }
+
+    50%{
+        background-position:100% 50%;
+    }
+
+    100%{
+        background-position:0% 50%;
+    }
+
+}
+
+/* ===========================
+   HOME CONTAINER
+=========================== */
+
+.container{
+
+    width:95%;
+    margin:auto;
+
+    background:rgba(255,255,255,0.15);
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border-radius:20px;
+
+    padding:30px;
+
+    border:1px solid rgba(255,255,255,.2);
+
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+
+}
+
+/* ===========================
+   FORM CONTAINER
+=========================== */
+
+.form-container{
+
+    width:550px;
+
+    margin:40px auto;
+
+    background:rgba(255,255,255,.15);
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    border-radius:20px;
+
+    padding:35px;
+
+    border:1px solid rgba(255,255,255,.2);
+
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+
+}
+
+/* ===========================
+   HEADER
+=========================== */
+
+.header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:30px;
+
+}
+
+.header h1,
+.form-container h1{
+
+    color:white;
+
+    font-size:38px;
+
+    font-weight:700;
+
+}
+
+/* ===========================
+   SEARCH
+=========================== */
+
+.search-form{
+
+    display:flex;
+
+    gap:15px;
+
+    margin-bottom:25px;
+
+}
+
+.search-form input{
+
+    flex:1;
+
+    padding:15px;
+
+    font-size:16px;
+
+    border:none;
+
+    border-radius:10px;
+
+}
+
+.search-form input:focus{
+
+    outline:none;
+
+    box-shadow:0 0 10px #7C3AED;
+
+}
+
+/* ===========================
+   STUDENT FORM
+=========================== */
+
+.student-form{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+}
+
+.student-form input{
+
+    padding:15px;
+
+    font-size:16px;
+
+    border:none;
+
+    border-radius:10px;
+
+}
+
+.student-form input:focus{
+
+    outline:none;
+
+    box-shadow:0 0 10px #7C3AED;
+
+}
+
+/* ===========================
+   BUTTONS
+=========================== */
+
+.search-btn,
+.save-btn{
+
+    background:linear-gradient(135deg,#2fed1a,#4eea10);
+
+    color:white;
+
+    border:none;
+
+    padding:14px 30px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.search-btn:hover,
+.save-btn:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:0 8px 18px rgba(0,0,0,.3);
+
+}
+
+.add-btn{
+
+    background:linear-gradient(135deg,#20e61c,hsl(108, 91%, 53%));
+
+    color:white;
+
+    text-decoration:none;
+
+    padding:14px 24px;
+
+    border-radius:10px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.add-btn:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:0 8px 18px rgba(0,0,0,.3);
+
+}
+
+.back-btn{
+
+    background:#6B7280;
+
+    color:white;
+
+    text-decoration:none;
+
+    padding:14px 24px;
+
+    border-radius:10px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.back-btn:hover{
+
+    background:#4B5563;
+
+}
+
+/* ===========================
+   BUTTON GROUP
+=========================== */
+
+.button-group{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    margin-top:10px;
+
+}
+
+/* ===========================
+   TABLE
+=========================== */
+
+.student-table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    background:white;
+
+    border-radius:15px;
+
+    overflow:hidden;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.2);
+
+}
+
+.student-table th{
+
+    background:linear-gradient(135deg,#4F46E5,#7C3AED);
+
+    color:white;
+
+    padding:16px;
+
+    font-size:17px;
+
+}
+
+.student-table td{
+
+    padding:15px;
+
+    text-align:center;
+
+    border-bottom:1px solid #ddd;
+
+}
+
+.student-table tr:nth-child(even){
+
+    background:#F3F4FF;
+
+}
+
+.student-table tr:hover{
+
+    background:#E9E7FF;
+
+}
+
+/* ===========================
+   ACTION BUTTONS
+=========================== */
+
+.edit-btn{
+
+    background:#FBBF24;
+
+    color:black;
+
+    text-decoration:none;
+
+    padding:8px 16px;
+
+    border-radius:6px;
+
+    font-weight:600;
+
+    margin-right:8px;
+
+}
+
+.edit-btn:hover{
+
+    background:#F59E0B;
+
+}
+
+.delete-btn{
+
+    background:#EF4444;
+
+    color:white;
+
+    text-decoration:none;
+
+    padding:8px 16px;
+
+    border-radius:6px;
+
+    font-weight:600;
+
+}
+
+.delete-btn:hover{
+
+    background:#DC2626;
+
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media(max-width:768px){
+
+.container{
+
+    width:95%;
+
+    padding:20px;
+
+}
+
+.header{
+
+    flex-direction:column;
+
+    gap:20px;
+
+    text-align:center;
+
+}
+
+.header h1{
+
+    font-size:30px;
+
+}
+
+.search-form{
+
+    flex-direction:column;
+
+}
+
+.search-btn{
+
+    width:100%;
+
+}
+
+.form-container{
+
+    width:95%;
+
+}
+
+.student-table{
+
+    display:block;
+
+    overflow-x:auto;
+
+    white-space:nowrap;
+
+}
+
+.button-group{
+
+    flex-direction:column;
+
+    gap:15px;
+
+}
+
+.save-btn,
+.back-btn{
+
+    width:100%;
+
+    text-align:center;
+
+}
+
+}
