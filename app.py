@@ -1,150 +1,294 @@
-from flask import Flask, render_template, request, redirect
+
+from flask import Flask, render_template, request, redirect, session
+from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
 import sqlite3
 
 app = Flask(__name__)
 
-DATABASE = "students.db"
+# Secret key
+app.secret_key = "student_management_secret_key_2026"
 
 
-def create_table():
-    conn = sqlite3.connect(DATABASE)
-    cur = conn.cursor()
+# Database connection
+def get_db():
+    conn = sqlite3.connect("students.db")
+    conn.row_factory = sqlite3.Row
+    return conn
 
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS students(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT,
-        rollno TEXT,
-        admission TEXT,
-        branch TEXT,
-        department TEXT
-    )
+
+# Create database tables and login accounts
+def create_tables():
+    conn = get_db()
+    cursor = conn.cursor()
+
+    # Students table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            rollno TEXT NOT NULL,
+            admission TEXT NOT NULL,
+            branch TEXT NOT NULL,
+            department TEXT NOT NULL
+        )
     """)
+
+    # Users table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+
+    # Multiple login accounts
+    users = [
+        ("kusuma", "kusuma123"),
+        ("littu", "littu123"),
+        ("suma", "suma123"),
+        ("school", "school123")
+    ]
+
+    for username, password in users:
+        cursor.execute(
+            "SELECT id FROM users WHERE username = ?",
+            (username,)
+        )
+
+        existing_user = cursor.fetchone()
+
+        hashed_password = generate_password_hash(password)
+
+        if existing_user:
+            # Update password if account already exists
+            cursor.execute("""
+                UPDATE users
+                SET password = ?
+                WHERE username = ?
+            """, (hashed_password, username))
+        else:
+            # Create new account
+            cursor.execute("""
+                INSERT INTO users (username, password)
+                VALUES (?, ?)
+            """, (username, hashed_password))
 
     conn.commit()
     conn.close()
 
 
-create_table()
+# Login required decorator
+def login_required(function):
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect("/login")
+
+        return function(*args, **kwargs)
+
+    return wrapper
 
 
-@app.route('/')
-def home():
+# Login page
+@app.route("/login", methods=["GET", "POST"])
+def login():
 
-    conn = sqlite3.connect(DATABASE)
-    cur = conn.cursor()
+    if "user_id" in session:
+        return redirect("/")
 
-    cur.execute("SELECT * FROM students")
-    students = cur.fetchall()
+    error = ""
+
+    if request.method == "POST":
+
+        username = request.form["username"].strip()
+        password = request.form["password"]
+
+        conn = get_db()
+
+        user = conn.execute("""
+            SELECT * FROM users
+            WHERE username = ?
+        """, (username,)).fetchone()
+
+        conn.close()
+
+        if user and check_password_hash(user["password"], password):
+
+            session.clear()
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+
+            return redirect("/")
+
+        else:
+            error = "Invalid username or password!"
+
+    return render_template("login.html", error=error)
+
+
+# Logout
+@app.route("/logout")
+@login_required
+def logout():
+
+    session.clear()
+
+    return redirect("/login")
+
+
+# Home page
+@app.route("/")
+@login_required
+def index():
+
+    conn = get_db()
+
+    students = conn.execute("""
+        SELECT * FROM students
+        ORDER BY id DESC
+    """).fetchall()
 
     conn.close()
 
-    return render_template("index.html", students=students)
+    return render_template(
+        "index.html",
+        students=students,
+        username=session.get("username")
+    )
 
 
-@app.route('/add', methods=['GET', 'POST'])
+# Add student
+@app.route("/add", methods=["GET", "POST"])
+@login_required
 def add():
 
     if request.method == "POST":
 
-        name = request.form['name']
-        rollno = request.form['rollno']
-        admission = request.form['admission']
-        branch = request.form['branch']
-        department = request.form['department']
+        name = request.form["name"].strip()
+        rollno = request.form["rollno"].strip()
+        admission = request.form["admission"].strip()
+        branch = request.form["branch"].strip()
+        department = request.form["department"].strip()
 
-        conn = sqlite3.connect(DATABASE)
-        cur = conn.cursor()
+        if not all([name, rollno, admission, branch, department]):
+            return "Please fill in all fields.", 400
 
-        cur.execute("""
-        INSERT INTO students(name,rollno,admission,branch,department)
-        VALUES(?,?,?,?,?)
+        conn = get_db()
+
+        conn.execute("""
+            INSERT INTO students
+            (name, rollno, admission, branch, department)
+            VALUES (?, ?, ?, ?, ?)
         """, (name, rollno, admission, branch, department))
 
         conn.commit()
         conn.close()
 
-        return redirect('/')
+        return redirect("/")
 
     return render_template("add.html")
 
 
-@app.route('/search', methods=['POST'])
+# Search student
+@app.route("/search", methods=["POST"])
+@login_required
 def search():
 
-    keyword = request.form['keyword']
+    keyword = request.form["keyword"].strip()
 
-    conn = sqlite3.connect(DATABASE)
-    cur = conn.cursor()
+    conn = get_db()
 
-    cur.execute("""
-    SELECT * FROM students
-    WHERE
-    name LIKE ?
-    OR rollno LIKE ?
-    OR admission LIKE ?
-    """, ('%' + keyword + '%',
-          '%' + keyword + '%',
-          '%' + keyword + '%'))
-
-    students = cur.fetchall()
+    students = conn.execute("""
+        SELECT * FROM students
+        WHERE name LIKE ?
+        OR rollno LIKE ?
+        OR admission LIKE ?
+        OR branch LIKE ?
+        OR department LIKE ?
+        ORDER BY id DESC
+    """, tuple([f"%{keyword}%"] * 5)).fetchall()
 
     conn.close()
 
-    return render_template("index.html", students=students)
+    return render_template(
+        "index.html",
+        students=students,
+        username=session.get("username"),
+        keyword=keyword
+    )
 
 
-@app.route('/edit/<int:id>', methods=['GET', 'POST'])
+# Edit student
+@app.route("/edit/<int:id>", methods=["GET", "POST"])
+@login_required
 def edit(id):
 
-    conn = sqlite3.connect(DATABASE)
-    cur = conn.cursor()
+    conn = get_db()
+
+    student = conn.execute("""
+        SELECT * FROM students
+        WHERE id = ?
+    """, (id,)).fetchone()
+
+    if student is None:
+        conn.close()
+        return "Student not found.", 404
 
     if request.method == "POST":
 
-        name = request.form['name']
-        rollno = request.form['rollno']
-        admission = request.form['admission']
-        branch = request.form['branch']
-        department = request.form['department']
+        name = request.form["name"].strip()
+        rollno = request.form["rollno"].strip()
+        admission = request.form["admission"].strip()
+        branch = request.form["branch"].strip()
+        department = request.form["department"].strip()
 
-        cur.execute("""
-        UPDATE students
-        SET
-        name=?,
-        rollno=?,
-        admission=?,
-        branch=?,
-        department=?
-        WHERE id=?
+        if not all([name, rollno, admission, branch, department]):
+            conn.close()
+            return "Please fill in all fields.", 400
+
+        conn.execute("""
+            UPDATE students
+            SET name = ?,
+                rollno = ?,
+                admission = ?,
+                branch = ?,
+                department = ?
+            WHERE id = ?
         """, (name, rollno, admission, branch, department, id))
 
         conn.commit()
         conn.close()
 
-        return redirect('/')
-
-    cur.execute("SELECT * FROM students WHERE id=?", (id,))
-    student = cur.fetchone()
+        return redirect("/")
 
     conn.close()
 
     return render_template("edit.html", student=student)
 
 
-@app.route('/delete/<int:id>')
+# Delete student
+@app.route("/delete/<int:id>", methods=["POST"])
+@login_required
 def delete(id):
 
-    conn = sqlite3.connect(DATABASE)
-    cur = conn.cursor()
+    conn = get_db()
 
-    cur.execute("DELETE FROM students WHERE id=?", (id,))
+    conn.execute("""
+        DELETE FROM students
+        WHERE id = ?
+    """, (id,))
 
     conn.commit()
     conn.close()
 
-    return redirect('/')
+    return redirect("/")
 
 
-if __name__ == '__main__':
+# Run application
+if __name__ == "__main__":
+
+    create_tables()
+
     app.run(debug=True)
