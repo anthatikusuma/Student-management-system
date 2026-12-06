@@ -1,108 +1,102 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Management System</title>
-
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <div class="header">
-        <h1>Student Management System</h1>
+        <div class="header">
+            <div>
+                <h1>Student Management System</h1>
+                <p class="header-subtitle">Manage student information easily</p>
+            </div>
 
-        <a href="/add" class="add-btn">
-            + Add Student
-        </a>
+            <div class="header-actions">
+                <span class="welcome-user">
+                    Welcome, {{ username }}
+                </span>
+
+                <a href="{{ url_for('add') }}" class="add-btn">
+                    + Add Student
+                </a>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn"
+                   onclick="return confirm('Are you sure you want to logout?')">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <form action="{{ url_for('search') }}" method="POST" class="search-form">
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Search by name, roll number, admission number..."
+                value="{{ keyword or '' }}"
+            >
+            <button type="submit" class="search-btn">Search</button>
+            <a href="{{ url_for('index') }}" class="reset-btn">Reset</a>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Student Name</th>
+                        <th>Roll Number</th>
+                        <th>Admission Number</th>
+                        <th>Branch</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.rollno }}</td>
+                        <td>{{ student.admission }}</td>
+                        <td>{{ student.branch }}</td>
+                        <td>{{ student.department }}</td>
+                        <td class="actions">
+                            <a href="{{ url_for('edit', id=student.id) }}"
+                               class="edit-btn">Edit</a>
+
+                            <form action="{{ url_for('delete', id=student.id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this student?')">
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="no-data">
+                            No student records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="total-count">
+            Total Students: {{ students|length }}
+        </p>
+
     </div>
-
-    <form action="/search" method="POST" class="search-form">
-
-        <input
-            type="text"
-            name="keyword"
-            placeholder="Search by Name, Roll No or Admission Number"
-            required>
-
-        <button type="submit" class="search-btn">
-            Search
-        </button>
-
-    </form>
-
-    <table class="student-table">
-
-        <thead>
-
-            <tr>
-                <th>S.No</th>
-                <th>Name</th>
-                <th>Roll No</th>
-                <th>Admission No</th>
-                <th>Branch</th>
-                <th>Department</th>
-                <th>Actions</th>
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-        {% if students %}
-
-            {% for s in students %}
-
-            <tr>
-
-                <td>{{ loop.index }}</td>
-                <td>{{ s[1] }}</td>
-                <td>{{ s[2] }}</td>
-                <td>{{ s[3] }}</td>
-                <td>{{ s[4] }}</td>
-                <td>{{ s[5] }}</td>
-
-                <td>
-
-                    <a href="/edit/{{ s[0] }}" class="edit-btn">
-                        Edit
-                    </a>
-
-                    <a href="/delete/{{ s[0] }}"
-                       class="delete-btn"
-                       onclick="return confirm('Delete this student?')">
-
-                        Delete
-
-                    </a>
-
-                </td>
-
-            </tr>
-
-            {% endfor %}
-
-        {% else %}
-
-            <tr>
-
-                <td colspan="7">
-
-                    No Student Records Found
-
-                </td>
-
-            </tr>
-
-        {% endif %}
-
-        </tbody>
-
-    </table>
-
-</div>
 
 </body>
 </html>
